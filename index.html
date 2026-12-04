@@ -40,8 +40,30 @@ header{position:fixed;inset:0 0 auto 0;z-index:1000;height:calc(var(--top) + env
 .seg{margin-left:auto;display:flex;background:var(--night2);border:1px solid var(--line);border-radius:999px;padding:3px}
 .seg button{font-size:12.5px;font-weight:600;letter-spacing:.06em;padding:8px 14px;border-radius:999px;color:var(--dim)}
 .seg button.on{background:var(--gold);color:#1b1608}
-.clock{font-family:var(--mono);font-size:12px;color:var(--dim);text-align:right;line-height:1.3}
+.clock{font-family:var(--mono);font-size:12px;color:var(--dim);text-align:right;line-height:1.3;min-width:86px}
 .clock b{color:var(--text);font-size:15px;font-weight:700}
+.seg.tzseg{margin-left:0}
+.seg.tzseg button{padding:8px 11px}
+@media (max-width:640px){ .brand small{display:none} .brand b{font-size:21px} .seg button{padding:7px 10px;font-size:12px} .clock{min-width:0} .clock span{display:none} }
+@media (max-width:460px){ .brand b{display:none} }
+
+/* ---------- train chooser (several trains under one finger) ---------- */
+#pick{position:fixed;z-index:1150;min-width:230px;max-width:min(330px,calc(100vw - 20px));max-height:60vh;overflow-y:auto;
+  background:rgba(18,22,38,.97);border:1px solid var(--line);border-radius:16px;padding:8px;display:none;
+  box-shadow:0 18px 50px rgba(0,0,0,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#pick.open{display:block}
+#pick .ph{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);font-weight:600;padding:6px 8px 8px}
+#pick button{display:grid;grid-template-columns:14px 1fr;gap:2px 10px;align-items:center;width:100%;text-align:left;padding:11px 8px;border-radius:10px;min-height:48px}
+#pick button:active,#pick button:hover{background:rgba(232,195,122,.09)}
+#pick button i{grid-row:1/3;width:11px;height:11px;border-radius:50%;background:var(--gold2);box-shadow:0 0 6px rgba(232,195,122,.8)}
+#pick button i.stand{background:var(--teal);box-shadow:0 0 6px rgba(111,211,193,.7)}
+#pick button i.maybe{opacity:.45}
+#pick button b{font-family:var(--serif);font-size:18px;font-weight:600;line-height:1.1}
+#pick button small{font-family:var(--mono);font-size:11px;color:var(--mute)}
+body.et .brow{grid-template-columns:124px 1fr auto}
+body.et .stops li{grid-template-columns:78px 22px 1fr}
+body.et .stops .train{left:78px}
+body.et .stops .t{white-space:nowrap;font-size:13px}
 
 /* ---------- ticker ---------- */
 #ticker{position:fixed;z-index:999;left:12px;right:12px;top:calc(var(--top) + env(safe-area-inset-top) + 10px);
@@ -61,7 +83,8 @@ header{position:fixed;inset:0 0 auto 0;z-index:1000;height:calc(var(--top) + env
 .leaflet-control-attribution a{color:var(--dim)!important}
 .leaflet-control-zoom{display:none}
 .trainIcon{position:relative}
-.trainIcon .core{position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:var(--gold2);
+.trainIcon,.trainIcon *{pointer-events:none}
+.trainIcon .core{position:absolute;left:50%;top:50%;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:var(--gold2);
   box-shadow:0 0 0 1.5px rgba(11,13,20,.9),0 0 8px 2px rgba(232,195,122,.8)}
 .trainIcon .halo{display:none;position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:1px solid rgba(232,195,122,.55);animation:ping 2.8s ease-out infinite}
 .trainIcon.stand .core{background:var(--teal);box-shadow:0 0 0 2px rgba(11,13,20,.9),0 0 10px 3px rgba(111,211,193,.7)}
@@ -206,8 +229,13 @@ header{position:fixed;inset:0 0 auto 0;z-index:1000;height:calc(var(--top) + env
     <button class="on" id="vMap">Map</button>
     <button id="vBoard">Board</button>
   </div>
+  <div class="seg tzseg" role="group" aria-label="Which clock to show times in">
+    <button class="on" id="tzLocal" title="Times as the station clocks show them">Local</button>
+    <button id="tzEt" title="Every time converted to US Eastern">Eastern</button>
+  </div>
   <div class="clock" id="clock"></div>
 </header>
+<div id="pick" role="dialog" aria-label="Choose a train"></div>
 
 <div id="map"></div>
 <div id="ticker"></div>
@@ -253,6 +281,7 @@ header{position:fixed;inset:0 0 auto 0;z-index:1000;height:calc(var(--top) + env
   <h3>About Sleeper</h3>
   <p>Every regular night train in Europe, drawn where its timetable says it should be right now. Positions are estimated from scheduled times between stations, along a straight line from stop to stop, so a train on a curving mountain line or running late will be a little off. Nothing here is live GPS.</p>
   <p>Gold threads show how far each train has come tonight; the pale part is still ahead. Tap any train for its stops, the berths it carries, rough fares and what's served on board. Switch to the Board for a station departures board covering the whole continent, or type a station to see its night trains.</p>
+  <p>Times are shown as each station's clock reads them. Tap <b style="color:var(--text)">Eastern</b> at the top to convert every time on the page to US Eastern instead; the window card still says what time it is out there, and adds the time back home. Where trains overlap, a tap shows a short list to choose from.</p>
   <p>Trains that run on alternate days are shown as "may run", because the database records the pattern without the exact dates. Fares are typical published "from" prices and change with demand; always check with the operator before booking.</p>
   <p><b style="color:var(--text)">Data.</b> Night train data © Back-on-Track Europe, Open Night Train Database (ODbL 1.0), <a href="https://back-on-track.eu/" target="_blank" rel="noopener">back-on-track.eu</a>. The page loads the latest copy from Back-on-Track each time it opens, and falls back to a built-in copy dated <span id="asof"></span>. Route photos are Back-on-Track's. Basemap © Esri, HERE, Garmin and OpenStreetMap contributors.</p>
   <p id="dataState" style="font-family:var(--mono);font-size:12px"></p>
@@ -419,6 +448,17 @@ function ymd(ms,tz){ const f=new Intl.DateTimeFormat("en-CA",{timeZone:tz,year:"
 function addDays({y,m,d},n){ const t=new Date(Date.UTC(y,m-1,d+n)); return {y:t.getUTCFullYear(),m:t.getUTCMonth()+1,d:t.getUTCDate()}; }
 function key(dt){return `${dt.y}-${String(dt.m).padStart(2,"0")}-${String(dt.d).padStart(2,"0")}`}
 const clockFmt=(ms,tz)=>new Intl.DateTimeFormat("en-GB",{timeZone:tz,hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date(ms));
+/* Which clock times are shown in: "local" (each station's own time) or "et" (US Eastern, home). */
+const HOME_TZ="America/New_York";
+let tzMode="local";
+try{ if(localStorage.getItem("sleeper.tz")==="et") tzMode="et"; }catch(e){}
+const etFmt=new Intl.DateTimeFormat("en-US",{timeZone:HOME_TZ,hour:"numeric",minute:"2-digit",hour12:true});
+const homeClock=ms=>etFmt.format(new Date(ms)).replace(/ | /g," ");
+/* showT: a time for display. In Eastern mode every time is converted to New York time. */
+const showT=(ms,tz)=>tzMode==="et"?homeClock(ms):clockFmt(ms,tz);
+const tzWord=()=>tzMode==="et"?"Eastern":"local";
+/* the zone used for day-change counting in the stop list */
+const dispTz=tz=>tzMode==="et"?HOME_TZ:tz;
 function dur(ms){ ms=Math.max(0,ms); const h=Math.floor(ms/3600000), m=Math.round((ms%3600000)/60000); return h? `${h} h ${String(m).padStart(2,"0")} min`:`${m} min`; }
 
 /* does a trip run on service date dt (origin-local)? → "yes" | "maybe" | "no" */
@@ -521,10 +561,51 @@ function initMap(){
   L.tileLayer("https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}",{maxZoom:16,pane:"labels",opacity:.6}).addTo(map);
   layerRoutes=L.layerGroup().addTo(map); layerSel=L.layerGroup().addTo(map); layerTrains=L.layerGroup().addTo(map);
   map.on("zoomend",()=>document.body.classList.toggle("showLabels",map.getZoom()>=5.5));
-  map.on("click",()=>closeSheet());
-  map.on("dragstart",()=>{follow=false});
+  // Train dots are drawn non-interactive; every tap goes through one hit test here so a
+  // finger-sized area around the tap counts, and several trains under one finger get a chooser.
+  map.on("click",e=>onMapTap(e.containerPoint));
+  map.on("dragstart zoomstart",()=>{follow=false; closePick();});
 }
 function icon(stand,sel,label,maybe){ return L.divIcon({className:"",iconSize:[0,0],html:`<div class="trainIcon${stand?" stand":""}${sel?" sel":""}${maybe?" maybe":""}"><div class="halo"></div><div class="core"></div><div class="lbl">${esc(label)}</div></div>`}); }
+
+/* ---------- tapping trains ---------- */
+const coarse=window.matchMedia&&matchMedia("(pointer:coarse)").matches;
+function trainsNear(pt,R){
+  const out=[];
+  for(const m of markers.values()){
+    if(!m._run) continue;
+    const q=map.latLngToContainerPoint(m.getLatLng()); const d=Math.hypot(q.x-pt.x,q.y-pt.y);
+    if(d<=R) out.push({r:m._run,d});
+  }
+  return out.sort((a,b)=>a.d-b.d);
+}
+function onMapTap(pt){
+  if($("#pick").classList.contains("open")){ closePick(); return; }
+  const hits=trainsNear(pt,coarse?30:20);
+  if(!hits.length){ closeSheet(); return; }
+  // A tap squarely on one dot opens it; dots sitting on top of each other (same station,
+  // same line) or a tap in the gap between several get a chooser.
+  const onTop=hits.filter(h=>h.d<=7);
+  if(hits.length===1||(onTop.length===1&&(hits.length<2||hits[1].d>onTop[0].d+6))){ openTrain(hits[0].r.t,hits[0].r.dt); return; }
+  openPick((onTop.length>1?onTop:hits).map(h=>h.r),pt);
+}
+function openPick(hits,pt){
+  const P=$("#pick"); const rows=hits.slice(0,10);
+  P.innerHTML=`<div class="ph">${hits.length} trains here · pick one</div>`+rows.map((r,i)=>{
+    const t=r.t, o=t.st[0], d=t.st[t.st.length-1], stand=r.s.phase==="stand";
+    const where=stand?`at ${t.st[r.s.i].city}`:`next ${t.st[r.s.i+1].city}`;
+    return `<button data-i="${i}"><i class="${stand?"stand":""} ${r.r==="maybe"?"maybe":""}"></i><b>${esc(o.city)} → ${esc(d.city)}</b><small>${esc(shortNum(t))} · ${esc(where)}${r.r==="maybe"?" · may run":""}</small></button>`;
+  }).join("")+(hits.length>rows.length?`<div class="ph" style="padding-top:8px">Zoom in to see the other ${hits.length-rows.length}</div>`:"");
+  P.onclick=e=>{ const b=e.target.closest("button"); if(!b) return; const r=rows[+b.dataset.i]; closePick(); openTrain(r.t,r.dt); };
+  P.classList.add("open");
+  // place next to the finger, kept on screen (container point is relative to the map, which starts under the header)
+  const mr=$("#map").getBoundingClientRect(), w=P.offsetWidth, h=P.offsetHeight;
+  let x=mr.left+pt.x+16, y=mr.top+pt.y-24;
+  if(x+w>innerWidth-10) x=mr.left+pt.x-w-16;
+  x=Math.max(10,Math.min(x,innerWidth-w-10)); y=Math.max(mr.top+10,Math.min(y,innerHeight-h-10));
+  P.style.left=x+"px"; P.style.top=y+"px";
+}
+function closePick(){ const P=$("#pick"); if(P) P.classList.remove("open"); }
 
 let RUNS=[], lastDraw=0;
 function shortNum(t){ return String(t.num).replace(/\s+/g," "); }
@@ -546,8 +627,9 @@ function draw(now){
     const k=r.t.id+"|"+key(r.dt); seen.add(k);
     const p=posOf(r.t,r.s), stand=r.s.phase==="stand", sel=selected&&selected.k===k;
     let m=markers.get(k);
-    if(!m){ m=L.marker(p,{icon:icon(stand,sel,shortNum(r.t),r.r==='maybe'),keyboard:false}).addTo(layerTrains); m.on("click",e=>{L.DomEvent.stopPropagation(e);openTrain(r.t,r.dt)}); markers.set(k,m); m._st=stand; m._sel=sel; }
+    if(!m){ m=L.marker(p,{icon:icon(stand,sel,shortNum(r.t),r.r==='maybe'),keyboard:false,interactive:false}).addTo(layerTrains); markers.set(k,m); m._st=stand; m._sel=sel; }
     else { m.setLatLng(p); if(m._st!==stand||m._sel!==sel){ m.setIcon(icon(stand,sel,shortNum(r.t),r.r==='maybe')); m._st=stand; m._sel=sel; } }
+    m._run=r; if(sel) m.setZIndexOffset(1000); else m.setZIndexOffset(0);
   }
   for(const [k,m] of markers) if(!seen.has(k)){ layerTrains.removeLayer(m); markers.delete(k); }
   night.setLatLngs(nightPolygon(now));
@@ -563,8 +645,8 @@ function ticker(now,live){
   const countries=new Set(live.flatMap(r=>{const s=r.s; const i=s.i; return [r.t.st[i].cc]}));
   const pills=[`<div class="pill live"><b>${sure.length}</b> night trains rolling${maybeN?` · ${maybeN} more may be`:""}</div>`];
   if(live.length) pills.push(`<div class="pill"><b>${Math.round(km).toLocaleString("en-GB")} km</b> slept through so far tonight</div>`);
-  if(nextArr){ const t=nextArr.r.t, last=t.st[t.st.length-1]; pills.push(`<div class="pill">Next wake-up: <b>${esc(last.city)}</b> ${clockFmt(nextArr.a,last.tz)}</div>`); }
-  if(nextDep){ const t=nextDep.t, o=t.st[0]; pills.push(`<div class="pill">Next to leave: <b>${esc(o.city)}</b> ${clockFmt(nextDep.s.first,o.tz)} → ${esc(t.st[t.st.length-1].city)}</div>`); }
+  if(nextArr){ const t=nextArr.r.t, last=t.st[t.st.length-1]; pills.push(`<div class="pill">Next wake-up: <b>${esc(last.city)}</b> ${showT(nextArr.a,last.tz)}</div>`); }
+  if(nextDep){ const t=nextDep.t, o=t.st[0]; pills.push(`<div class="pill">Next to leave: <b>${esc(o.city)}</b> ${showT(nextDep.s.first,o.tz)} → ${esc(t.st[t.st.length-1].city)}</div>`); }
   if(stand) pills.push(`<div class="pill"><b>${stand}</b> standing at a platform</div>`);
   if(countries.size) pills.push(`<div class="pill">Across <b>${countries.size}</b> countries right now</div>`);
   $("#ticker").innerHTML=pills.join("");
@@ -579,6 +661,7 @@ const AGEN={UZ:"Ukrzaliznytsia",BDŽ:"BDŽ Bulgarian Railways",TCDD:"TCDD Turkis
 function agencyName(t){ const ids=String(t.ag).split("/"); return ids.map(i=>{const a=DB.ag[i]; if(a&&a.b) return a.b; if(AGEN[i]) return AGEN[i]; return a&&/^[\u0000-\u024F\s.,&()-]+$/.test(a.n)?a.n:i}).join(" · "); }
 function guideFor(t){ for(const id of String(t.ag).split("/")) if(GUIDE[id]) return {g:GUIDE[id],joint:String(t.ag).includes("/"),id}; return null; }
 function openTrain(t,dt){
+  closePick();
   selected={t,dt,k:t.id+"|"+key(dt)}; follow=false; tab="journey";
   for(const b of $("#sTabs").children) b.classList.toggle("on",b.dataset.t==="journey");
   $("#sheet").classList.add("open");
@@ -600,10 +683,10 @@ function refreshSheet(now,full){
   $("#sNum").textContent=`${shortNum(t)} · leaves ${dt.d} ${new Date(Date.UTC(dt.y,dt.m-1,dt.d)).toLocaleDateString("en-GB",{month:"short",timeZone:"UTC"})}${r==="maybe"?" · runs on alternate days, may not run tonight":""}`;
   const tot=s.last-s.first; $("#sProg").style.width=Math.max(0,Math.min(100,(now-s.first)/tot*100))+"%";
   let st="";
-  if(s.phase==="before") st=`Departs <em>${esc(o.city)}</em> at ${clockFmt(s.first,o.tz)} local, in ${dur(s.first-now)}. Overnight run of ${dur(tot)}.`;
-  else if(s.phase==="after") st=`Arrived in <em>${esc(d.city)}</em> at ${clockFmt(s.last,d.tz)} local.`;
-  else if(s.phase==="stand") st=`Standing at <em>${esc(t.st[s.i].city)}</em> until ${clockFmt(s.ab[s.i].d,t.st[s.i].tz)}. Arrives ${esc(d.city)} in ${dur(s.last-now)}.`;
-  else { const nx=t.st[s.i+1]; st=`Between ${esc(t.st[s.i].city)} and <em>${esc(nx.city)}</em> (${clockFmt(s.ab[s.i+1].a,nx.tz)}). Arrives ${esc(d.city)} at ${clockFmt(s.last,d.tz)}, in ${dur(s.last-now)}.`; }
+  if(s.phase==="before") st=`Departs <em>${esc(o.city)}</em> at ${showT(s.first,o.tz)} ${tzWord()}, in ${dur(s.first-now)}. Overnight run of ${dur(tot)}.`;
+  else if(s.phase==="after") st=`Arrived in <em>${esc(d.city)}</em> at ${showT(s.last,d.tz)} ${tzWord()}.`;
+  else if(s.phase==="stand") st=`Standing at <em>${esc(t.st[s.i].city)}</em> until ${showT(s.ab[s.i].d,t.st[s.i].tz)}. Arrives ${esc(d.city)} in ${dur(s.last-now)}.`;
+  else { const nx=t.st[s.i+1]; st=`Between ${esc(t.st[s.i].city)} and <em>${esc(nx.city)}</em> (${showT(s.ab[s.i+1].a,nx.tz)}). Arrives ${esc(d.city)} at ${showT(s.last,d.tz)}, in ${dur(s.last-now)}.`; }
   $("#sStatus").innerHTML=st;
   if(full||tab==="journey") renderTab(now,s);
 }
@@ -614,18 +697,20 @@ function renderTab(now,s){
     if(s.phase==="move"||s.phase==="stand"){
       const p=posOf(t,s); const lt=clockFmt(now,t.st[s.i].tz); const sr=nextSunrise(now,p[0],p[1]);
       const near=s.phase==="stand"?t.st[s.i]:(s.f<.5?t.st[s.i]:t.st[s.i+1]);
-      html+=`<div class="window">Out of the window: it's <b>${lt}</b> near <b>${esc(near.city)}</b>${s.phase==="move"?` and the train is ${Math.round(s.f*100)}% of the way to ${esc(t.st[s.i+1].city)}`:""}. ${sr?`Sunrise there in <b>${dur(sr-now)}</b>.`:"The sun is already up here."}</div>
+      html+=`<div class="window">Out of the window: it's <b>${lt}</b> near <b>${esc(near.city)}</b>${s.phase==="move"?` and the train is ${Math.round(s.f*100)}% of the way to ${esc(t.st[s.i+1].city)}`:""}.${tzMode==="et"?` Back home it's <b>${homeClock(now)}</b>.`:""} ${sr?`Sunrise there in <b>${dur(sr-now)}</b>.`:"The sun is already up here."}</div>
         <div class="btnrow"><button class="btn gold" id="bFollow">${follow?"Following this train":"Follow this train"}</button></div>`;
     }
     html+=`<ol class="stops">`;
     t.st.forEach((x,i)=>{
       const ab=s.ab[i]; const past=(ab.d??ab.a)<=now&&i!==s.i||(s.phase==="after"); const here=s.phase==="stand"&&i===s.i; const next=s.phase==="move"&&i===s.i+1;
-      const tm= i===0? clockFmt(ab.d,x.tz) : clockFmt(ab.a,x.tz);
-      const day= Math.round((Date.parse(key(ymd(i===0?ab.d:ab.a,x.tz)))-Date.parse(key(dt)))/864e5);
-      const dep= i>0&&i<t.st.length-1&&ab.d&&ab.a&&ab.d-ab.a>=60000? `dep ${clockFmt(ab.d,x.tz)}`:"";
+      const tm= i===0? showT(ab.d,x.tz) : showT(ab.a,x.tz);
+      const day= tzMode==="et"
+        ? Math.round((Date.parse(key(ymd(i===0?ab.d:ab.a,HOME_TZ)))-Date.parse(key(ymd(s.ab[0].d,HOME_TZ))))/864e5)
+        : Math.round((Date.parse(key(ymd(i===0?ab.d:ab.a,x.tz)))-Date.parse(key(dt)))/864e5);
+      const dep= i>0&&i<t.st.length-1&&ab.d&&ab.a&&ab.d-ab.a>=60000? `dep ${showT(ab.d,x.tz)}`:"";
       const tags=[x.noEntry?'<span class="tag">set down only</span>':"",x.noExit?'<span class="tag">pick up only</span>':"",x.border?'<span class="tag">border check</span>':"",x.est?'<span class="tag">time est.</span>':""].join("");
       html+=`<li class="${past?"past":""} ${here?"here":""} ${next?"next":""}"><div class="t">${tm}${day>0?`<small>+${day} day</small>`:""}</div><div class="rail"><b></b></div>
-        <div class="n">${esc(x.id)}${tags}<small>${x.orig?esc(x.orig)+" · ":""}${esc(x.cc)}${dep?" · "+dep:""}${x.tz!=="Europe/Berlin"?" · local time":""}</small></div></li>`;
+        <div class="n">${esc(x.id)}${tags}<small>${x.orig?esc(x.orig)+" · ":""}${esc(x.cc)}${dep?" · "+dep:""}${tzMode==="local"&&x.tz!=="Europe/Berlin"?" · local time":""}</small></div></li>`;
     });
     html+=`</ol>`;
     B.innerHTML=html;
@@ -704,7 +789,7 @@ function renderBoard(now){
   }
   rows.sort((a,b)=>a.tm-b.tm);
   $("#bTitle").firstChild.nodeValue=bMode==="dep"?(q?"Departures":"Tonight's departures"):(q?"Arrivals":"Tomorrow morning's arrivals");
-  $("#bSub").textContent=q?`Night trains calling at stations matching "${bQuery}" · local times`:`${rows.length} night trains · times are local at each station`;
+  $("#bSub").textContent=q?`Night trains calling at stations matching "${bQuery}" · ${tzMode==="et"?"US Eastern times":"local times"}`:`${rows.length} night trains · ${tzMode==="et"?"all times US Eastern":"times are local at each station"}`;
   if(!rows.length){ $("#solari").innerHTML=`<div class="bempty">No night trains ${bMode==="dep"?"leaving":"arriving"} ${q?"there ":""}in the next 20 hours.</div>`; return; }
   let html="", lastBucket="";
   for(const {r,i,tm} of rows){
@@ -716,7 +801,7 @@ function renderBoard(now){
     let cls,txt;
     const s=r.s;
     if(bMode==="dep"){
-      if(tm<=now){ if(s.phase==="after"){cls="done";txt="Arrived"} else {cls="run"; const dd=t.st[t.st.length-1]; txt=`Due ${clockFmt(s.last,dd.tz)}`;} }
+      if(tm<=now){ if(s.phase==="after"){cls="done";txt="Arrived"} else {cls="run"; const dd=t.st[t.st.length-1]; txt=`Due ${showT(s.last,dd.tz)}`;} }
       else if(tm-now<20*60000){ cls="soon"; txt="Boarding"; }
       else { cls="dep"; txt=`in ${dur(tm-now)}`; }
     } else {
@@ -725,7 +810,7 @@ function renderBoard(now){
     if(r.r==="maybe"&&tm>now){ cls="alt"; txt="May run"; }
     const id=t.id+key(r.dt)+i;
     html+=`<div class="brow" data-k="${esc(t.id)}|${key(r.dt)}">
-      ${flap(clockFmt(tm,x.tz),"t"+id)}
+      ${flap(showT(tm,x.tz),"t"+id)}
       <div class="bdest">${q?esc((bMode==="dep"?"→ ":"← ")+other.city):esc(other.city)}</div>
       <div class="bstat ${cls}">${esc(txt)}</div>
       <div class="bnum">${esc(shortNum(t))}</div>
@@ -744,6 +829,7 @@ function setView(v){
   $("#vMap").classList.toggle("on",v==="map"); $("#vBoard").classList.toggle("on",v==="board");
   $("#board").classList.toggle("open",v==="board");
   for(const id of ["#ticker","#legend",".fab"]) $(id).style.display=v==="board"?"none":"";
+  closePick();
   if(v==="board"){ closeSheet(); renderBoard(Date.now()); } else setTimeout(()=>map.invalidateSize(),50);
 }
 $("#vMap").onclick=()=>setView("map"); $("#vBoard").onclick=()=>setView("board");
@@ -753,7 +839,17 @@ $("#aboutClose").onclick=()=>$("#about").classList.remove("open");
 $("#about").onclick=e=>{if(e.target.id==="about")$("#about").classList.remove("open")};
 
 /* clock */
-function tickClock(){ const n=Date.now(); $("#clock").innerHTML=`<b>${clockFmt(n,"Europe/Berlin")}</b><br>Central Europe`; }
+function tickClock(){ const n=Date.now();
+  $("#clock").innerHTML= tzMode==="et"
+    ? `<b>${homeClock(n)}</b><br><span>Eastern · home</span>`
+    : `<b>${clockFmt(n,"Europe/Berlin")}</b><br><span>Central Europe</span>`; }
+function setTz(m){
+  tzMode=m; try{ localStorage.setItem("sleeper.tz",m); }catch(e){}
+  $("#tzLocal").classList.toggle("on",m==="local"); $("#tzEt").classList.toggle("on",m==="et");
+  document.body.classList.toggle("et",m==="et");
+  prevCells.clear(); tickClock(); draw(Date.now()); if(selected) renderTab(Date.now());
+}
+$("#tzLocal").onclick=()=>setTz("local"); $("#tzEt").onclick=()=>setTz("et");
 
 /* ============================================================
    BOOT
@@ -762,7 +858,7 @@ const seed=JSON.parse(document.getElementById("seed").textContent);
 $("#asof").textContent=ASOF;
 DB=buildDB(seed,seed.stops);
 $("#dataState").textContent=`Using built-in data (${ASOF}) · ${DB.trips.length} trips`;
-initMap(); tickClock(); draw(Date.now());
+initMap(); setTz(tzMode);
 setInterval(()=>{tickClock(); draw(Date.now())},15000);
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden){ tickClock(); draw(Date.now()); } });
 // live refresh from Back-on-Track (keeps built-in station coordinates)
